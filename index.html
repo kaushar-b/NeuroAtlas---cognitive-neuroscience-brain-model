@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NeuroAtlas · A computational model of the brain</title>
+  <meta name="description" content="An interactive, clickable computational model of the brain based on Cognitive Neuroscience: The Biology of the Mind (5th ed.) by Gazzaniga, Ivry & Mangun.">
+  <meta name="theme-color" content="#060a14">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="nav" id="top">
+  <a class="brand" href="#top" aria-label="NeuroAtlas home">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="9" cy="10" r="3.2" fill="#38d5ff"/><circle cx="23" cy="9" r="2.6" fill="#a98bff"/><circle cx="16" cy="19" r="3.6" fill="#ffb44d"/><circle cx="8" cy="24" r="2.2" fill="#4fe3b1"/><circle cx="25" cy="23" r="2.8" fill="#ff5f8a"/><path d="M9 10 16 19 23 9M16 19 8 24M16 19 25 23" stroke="#9fb2d4" stroke-width="1.3" fill="none" opacity=".8"/></svg>
+    <span>NeuroAtlas</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#model">Brain model</a>
+    <a href="#lab">Neuron lab</a>
+    <a href="#cases">Case files</a>
+    <a href="#chapters">Chapters</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Based on <em>Cognitive Neuroscience: The Biology of the Mind</em>, 5th ed.</p>
+      <h1>Explore the <i>biology</i> of the mind.</h1>
+      <p class="lede">A clickable, computational model of the brain. Select any region to read what the book says about it, fire a stimulus through the network, then lesion a region and watch what breaks, just as the field's famous patients did.</p>
+      <div class="cta">
+        <a class="btn primary" href="#model">Open the brain model</a>
+        <a class="btn ghost" href="#lab">Try the neuron lab</a>
+      </div>
+      <ul class="stats" id="hero-stats" aria-label="Project at a glance"></ul>
+    </div>
+  </section>
+
+  <!-- ============ BRAIN MODEL ============ -->
+  <section class="section" id="model">
+    <div class="section-head">
+      <p class="kicker">01 · Interactive model</p>
+      <h2>The brain model</h2>
+      <p>Twenty-two regions wired into a delayed firing-rate network. Click a region to inspect it, pick a stimulus to send activity through the circuit, or lesion a region to recreate a classic case. Filter by chapter to see where each part of the book lives in the brain.</p>
+    </div>
+
+    <div class="chapter-rail" id="chapter-rail" role="tablist" aria-label="Filter by chapter"></div>
+    <p class="rail-note" id="rail-note"></p>
+
+    <div class="workbench">
+      <div class="stage card">
+        <div class="stage-toolbar">
+          <div class="seg" id="seg-layer" role="group" aria-label="Layers">
+            <span class="seg-label">Layer</span>
+            <button data-v="surface">Surface</button>
+            <button data-v="all" class="on">Both</button>
+            <button data-v="deep">Deep</button>
+          </div>
+          <div class="seg" id="seg-path" role="group" aria-label="Pathways">
+            <span class="seg-label">Pathways</span>
+            <button data-v="off">Off</button>
+            <button data-v="active" class="on">Active</button>
+            <button data-v="all">All</button>
+          </div>
+          <label class="toggle"><input type="checkbox" id="chk-labels" checked><span>Labels</span></label>
+        </div>
+        <div class="stage-canvas">
+          <svg id="brain-svg" viewBox="0 0 1000 650" role="group" aria-label="Interactive lateral view of the brain. Select a region."></svg>
+          <div class="tooltip" id="tooltip" hidden></div>
+          <p class="stage-caption">Left hemisphere, lateral view · schematic, not to scale · deep structures shown as if through glass</p>
+        </div>
+        <div class="legend" id="legend" aria-label="Systems legend"></div>
+      </div>
+
+      <aside class="inspector card" id="inspector" aria-live="polite"></aside>
+    </div>
+
+    <!-- simulation dock -->
+    <div class="dock card" id="dock">
+      <div class="dock-col dock-controls">
+        <h3>Stimulus</h3>
+        <label class="sr-only" for="sel-scenario">Scenario</label>
+        <select id="sel-scenario"></select>
+        <p class="scenario-story" id="scenario-story"></p>
+        <div class="player">
+          <button class="icon-btn" id="btn-play" aria-label="Play or pause">▶</button>
+          <button class="icon-btn" id="btn-restart" aria-label="Restart">↺</button>
+          <div class="seg small" id="seg-speed" role="group" aria-label="Speed">
+            <button data-v="0.12">Slow-mo</button>
+            <button data-v="0.3" class="on">1×</button>
+            <button data-v="0.8">Fast</button>
+          </div>
+        </div>
+        <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time scrubber">
+        <div class="time-row"><span id="time-label">0 ms</span><span id="time-total"></span></div>
+      </div>
+
+      <div class="dock-col dock-chart">
+        <h3>Activity over time</h3>
+        <canvas id="chart" aria-label="Activity traces for the regions in this scenario" role="img"></canvas>
+        <div class="chart-legend" id="chart-legend"></div>
+      </div>
+
+      <div class="dock-col dock-readouts">
+        <h3 id="readout-title">Readouts</h3>
+        <div id="readouts"></div>
+        <p class="hint">Peak activity (0 to 100%). Healthy brain in blue, current lesion in rose.</p>
+      </div>
+
+      <div class="dock-lesion">
+        <div class="lesion-head">
+          <h3>Lesion lab <span class="sub">recreate a classic case</span></h3>
+          <button class="btn tiny ghost" id="btn-clear-lesions">Clear lesions</button>
+        </div>
+        <div class="case-chips" id="case-chips"></div>
+        <div class="case-panel" id="case-panel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NEURON LAB ============ -->
+  <section class="section" id="lab">
+    <div class="section-head">
+      <p class="kicker">02 · Computational labs</p>
+      <h2>Neuron lab</h2>
+      <p>Four small models that zoom in on ideas from the book: how a neuron fires, how synapses learn, why a split brain tells stories, and what goes missing in neglect.</p>
+    </div>
+    <div class="tabs" id="lab-tabs" role="tablist"></div>
+    <div class="lab-panels card" id="lab-panels"></div>
+  </section>
+
+  <!-- ============ CASE FILES ============ -->
+  <section class="section" id="cases">
+    <div class="section-head">
+      <p class="kicker">03 · The patients</p>
+      <h2>Case files</h2>
+      <p>The book teaches the brain through the people who lost a piece of it. Each file below can be replayed in the model.</p>
+    </div>
+    <div class="case-grid" id="case-grid"></div>
+  </section>
+
+  <!-- ============ CHAPTERS ============ -->
+  <section class="section" id="chapters">
+    <div class="section-head">
+      <p class="kicker">04 · Feature index</p>
+      <h2>Chapter by chapter</h2>
+      <p>The main features of each chapter of <em>Cognitive Neuroscience: The Biology of the Mind</em>, 5th ed., and the brain regions they point to.</p>
+    </div>
+    <div class="chapter-grid" id="chapter-grid"></div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="section about" id="about">
+    <div class="section-head">
+      <p class="kicker">05 · About</p>
+      <h2>How the model works</h2>
+    </div>
+    <div class="about-grid">
+      <div class="card pad">
+        <h3>The equation</h3>
+        <p>Every region is a population with a firing rate <code>r</code> between 0 and 1. Rates relax toward whatever the sigmoid of their inputs demands, after axonal delays:</p>
+        <pre class="eq">τ · dr/dt = −r + g( Σ w · r(t − d) + I(t) − k·mean(r) )</pre>
+        <p><code>w</code> is connection strength (negative means inhibitory), <code>d</code> is a conduction delay in milliseconds, <code>I</code> is external stimulus and the last term is a shared inhibitory pool that stops activity igniting the whole network. A lesion clamps a region to zero.</p>
+      </div>
+      <div class="card pad">
+        <h3>What it can and cannot do</h3>
+        <p>It reproduces the <em>logic</em> of the book's key dissociations: Broca's speech loss with spared comprehension, the fast and slow roads to the amygdala, the ventral and dorsal visual streams, declarative versus skill memory.</p>
+        <p>It is a teaching model, not a research tool. Anatomy is schematic, one node stands for a whole region, and connection weights are chosen to illustrate the book's claims, not fitted to data.</p>
+      </div>
+      <div class="card pad">
+        <h3>Run it your way</h3>
+        <p>The whole app is plain HTML, CSS and JavaScript. A matching Python implementation in <code>python/</code> runs the same model headless and can plot any scenario.</p>
+        <pre class="eq">python python/brain_model.py --scenario snake --lesion pfc --plot snake.png</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p><strong>NeuroAtlas</strong> is an independent educational project inspired by <em>Cognitive Neuroscience: The Biology of the Mind</em> (5th ed.) by Michael S. Gazzaniga, Richard B. Ivry and George R. Mangun. It is not affiliated with or endorsed by the authors or publisher, and contains none of the book's text or figures. For the real science, read the book.</p>
+  <p class="mono">MIT licence · schematic illustrations by this project</p>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/model.js"></script>
+<script src="js/brain-view.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
