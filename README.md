@@ -18,13 +18,6 @@ Click any region to read what the book says about it, send a stimulus through a 
 | **Neuron lab** | Hodgkin-Huxley action potential (with TTX and TEA blockers), a Hebbian synapse, a split-brain and interpreter demo, and a neglect demo (line bisection and clock drawing). |
 | **Chapter index** | The main features of all 14 chapters of _Cognitive Neuroscience: The Biology of the Mind_, 5th ed. |
 
-## Run it
-
-No build step and no dependencies. Open `index.html` in a browser, or serve the folder:
-
-```bash
-python -m http.server 8000     # then visit http://localhost:8000
-```
 
 ## How the model works
 
@@ -50,36 +43,6 @@ python python/brain_model.py --scenario snake --lesion pfc --plot snake.png   # 
 python -m unittest discover python                             # dissociation tests
 node scripts/parity_check.js                                   # JS engine output, for comparison
 ```
-
-## Project structure
-
-```
-index.html                 page markup
-css/style.css              design system + components
-js/
-  data.js                  generated from data/brain_model.json (do not edit)
-  model.js                 network engine
-  brain-view.js            SVG glass-brain renderer
-  app.js                   inspector, simulation dock, lesion lab, indexes
-  lab.js                   Hodgkin-Huxley, Hebb, split-brain, neglect labs
-  hero.js                  animated network background
-data/brain_model.json      single source of truth: regions, chapters, network, scenarios, cases
-python/                    reference model + tests
-scripts/build_data.py      regenerates js/data.js after editing the JSON
-.github/workflows/pages.yml  tests + deploys to GitHub Pages
-```
-
-### Editing content
-
-Everything (region text, chapter summaries, connections, scenarios, case files) lives in `data/brain_model.json`. After editing:
-
-```bash
-python scripts/build_data.py
-```
-
-## Deploy on GitHub Pages
-
-Push to `main`, then in the repository go to **Settings → Pages → Build and deployment → Source: GitHub Actions**. The included workflow runs the tests and publishes the site.
 
 ## Credits and disclaimer
 
