@@ -2,6 +2,8 @@
 
 An interactive, clickable model of the brain built around **_Cognitive Neuroscience: The Biology of the Mind_ (5th ed.)** by Michael S. Gazzaniga, Richard B. Ivry and George R. Mangun.
 
+Live Demo: https://kaushar-b.github.io/NeuroAtlas---cognitive-neuroscience-brain-model/
+
 Click any region to read what the book says about it, send a stimulus through a working network model, then **lesion** a region and watch what breaks, the way the field's famous patients (H.M., S.M., "Tan", P.T. and others) revealed what each part of the brain is for.
 
 ![Model screenshot](docs/screenshot-model.png)
